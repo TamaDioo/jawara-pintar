@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../models/produk.dart';
 import '../../providers/transaction_provider.dart';
 import '../../providers/auth_provider.dart';
+import '../widgets/rating_dialog.dart';
 
 class CheckoutPage extends StatelessWidget {
   final Produk produk;
@@ -121,12 +122,57 @@ class CheckoutPage extends StatelessWidget {
         content: const Text("Stok otomatis berkurang dan pesanan dicatat."),
         actions: [
           TextButton(
-            onPressed: () =>
-                Navigator.of(context).popUntil((route) => route.isFirst),
+            onPressed: () => Navigator.of(context).pop(),
             child: const Text("OK"),
           ),
         ],
       ),
-    );
+    ).then((_) {
+      // Tampilkan rating dialog setelah user menutup success dialog
+      if (context.mounted) {
+        _showRatingDialog(context);
+      }
+    });
+  }
+
+  void _showRatingDialog(BuildContext context) {
+    final authProvider = context.read<AuthProvider>();
+    final userNik = authProvider.wargaData?['nik'] ?? '';
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => RatingDialog(
+        produk: produk,
+        reviewerNik: userNik,
+        onSuccess: () {
+          // Tutup rating dialog
+          Navigator.pop(context);
+          // Tunggu sebentar, lalu navigasi ke marketplace/dashboard
+          Future.delayed(const Duration(milliseconds: 300), () {
+            if (context.mounted) {
+              Navigator.pushNamedAndRemoveUntil(
+                context,
+                '/marketplace/list', // atau '/dashboard' sesuai kebutuhan
+                (route) => false,
+              );
+            }
+          });
+        },
+      ),
+    ).then((_) {
+      // Jika user lewati rating (tap tombol lewati), langsung navigasi
+      if (context.mounted) {
+        Future.delayed(const Duration(milliseconds: 300), () {
+          if (context.mounted) {
+            Navigator.pushNamedAndRemoveUntil(
+              context,
+              '/marketplace/list', // atau '/dashboard' sesuai kebutuhan
+              (route) => false,
+            );
+          }
+        });
+      }
+    });
   }
 }
