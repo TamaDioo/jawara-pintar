@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/produk.dart';
 import '../services/marketplace_service.dart';
 
@@ -26,6 +27,25 @@ class ProdukProvider with ChangeNotifier {
     try {
       final data = await _service.getProduk();
       _produkList = data.map((e) => Produk.fromMap(e)).toList();
+      _lastDetectedKeyword = null;
+      _applyLocalFilter();
+    } catch (e) {
+      _errorMessage = e.toString();
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  // Load produk dengan filter owner (untuk halaman manajemen produk)
+  // Admin tetap bisa melihat semua produk
+  Future<void> loadProdukByOwner() async {
+    _setLoading(true);
+    try {
+      final data = await _service.getProduk();
+      List<Produk> allProduk = data.map((e) => Produk.fromMap(e)).toList();
+
+      // Filter berdasarkan role dan NIK user
+      _produkList = await _filterByUserRole(allProduk);
       _lastDetectedKeyword = null;
       _applyLocalFilter();
     } catch (e) {
@@ -146,5 +166,44 @@ class ProdukProvider with ChangeNotifier {
     _isLoading = val;
     if (val) _errorMessage = null;
     notifyListeners();
+  }
+
+  // Filter produk berdasarkan role user (untuk halaman manajemen produk)
+  Future<List<Produk>> _filterByUserRole(List<Produk> produkList) async {
+    try {
+      final user = Supabase.instance.client.auth.currentUser;
+
+      if (user == null) {
+        return []; // User belum login
+      }
+
+      // Cek role user dari database
+      final response = await Supabase.instance.client
+          .from('warga')
+          .select('role')
+          .eq('user_id', user.id)
+          .maybeSingle();
+
+      final String? userRole = response?['role'] as String?;
+
+      // Admin bisa melihat semua produk
+      if (userRole == 'admin') {
+        return produkList;
+      }
+
+      // User biasa hanya melihat produk mereka sendiri
+      final userNik = user.userMetadata?['nik']?.toString();
+
+      if (userNik == null || userNik.isEmpty) {
+        _errorMessage = 'NIK tidak ditemukan. Silakan lengkapi profil Anda.';
+        return [];
+      }
+
+      // Filter produk berdasarkan seller_nik
+      return produkList.where((produk) => produk.sellerNik == userNik).toList();
+    } catch (e) {
+      debugPrint('Error filtering by user role: $e');
+      return produkList; // Jika error, tampilkan semua (fallback)
+    }
   }
 }

@@ -25,7 +25,12 @@ class _ProdukListPageState extends State<ProdukListPage> {
   }
 
   Future<void> _loadData() async {
-    await Provider.of<ProdukProvider>(context, listen: false).loadProduk();
+    // Gunakan loadProdukByOwner agar user hanya melihat produknya sendiri
+    // Admin tetap bisa melihat semua produk
+    await Provider.of<ProdukProvider>(
+      context,
+      listen: false,
+    ).loadProdukByOwner();
   }
 
   @override

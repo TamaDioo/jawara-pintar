@@ -114,6 +114,7 @@ class _BuatAkunWargaPageState extends State<BuatAkunWargaPage> {
               child: ListView(
                 children: [
                   DropdownButtonFormField<Warga>(
+                    isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Pilih Warga',
                       border: OutlineInputBorder(),
@@ -123,7 +124,10 @@ class _BuatAkunWargaPageState extends State<BuatAkunWargaPage> {
                         .map(
                           (w) => DropdownMenuItem(
                             value: w,
-                            child: Text('${w.namaLengkap} • ${w.nik}'),
+                            child: Text(
+                              '${w.namaLengkap} • ${w.nik}',
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         )
                         .toList(),
