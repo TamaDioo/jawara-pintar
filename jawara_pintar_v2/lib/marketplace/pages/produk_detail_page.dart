@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart'; // Pastikan import ini ada
 import '../../models/produk.dart';
 import '../../providers/cart_provider.dart';
+import '../widgets/product_rating_widget.dart';
 import 'checkout_page.dart';
 import 'cart_page.dart'; // Pastikan Anda mengimport CartPage untuk navigasi LIHAT
 
@@ -129,6 +130,34 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                       color: Colors.grey[600],
                       fontSize: 15,
                       height: 1.6,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  // Rating Section
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.amber.shade50,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.amber.shade200),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          "Rating Produk",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        ProductRatingWidget(
+                          productId: widget.produk.id ?? 0,
+                          size: 18,
+                          showCount: true,
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 24),

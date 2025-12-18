@@ -10,6 +10,7 @@ import '../../../providers/produk_provider.dart';
 import '../../../providers/cart_provider.dart';
 import '../../../services/visual_search_service.dart';
 import '../../../models/produk.dart'; // Pastikan model Produk diimport
+import '../widgets/product_rating_widget.dart';
 import 'produk_detail_page.dart';
 
 class MarketplaceListPage extends StatefulWidget {
@@ -355,6 +356,13 @@ class _MarketplaceListPageState extends State<MarketplaceListPage> {
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 8),
+                  // Tampilkan Rating
+                  ProductRatingWidget(
+                    productId: produk.id ?? 0,
+                    size: 14,
+                    showCount: true,
                   ),
                 ],
               ),
