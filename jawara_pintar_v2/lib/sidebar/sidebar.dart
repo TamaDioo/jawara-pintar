@@ -6,6 +6,7 @@ import 'components/sidebar_menu.dart';
 import 'components/sidebar_footer.dart';
 import '../providers/auth_provider.dart';
 import 'package:provider/provider.dart';
+import '../services/app_data_helper.dart';
 
 class Sidebar extends StatefulWidget {
   final String? userEmail;
@@ -21,6 +22,9 @@ class _SidebarState extends State<Sidebar> {
 
   @override
   Widget build(BuildContext context) {
+    final appData = AppDataHelper();
+    final displayName = appData.getUserDisplayName();
+    final email = appData.currentUserEmail ?? 'Guest';
     return Drawer(
       backgroundColor: Colors.grey[100],
       child: Stack(
@@ -40,7 +44,8 @@ class _SidebarState extends State<Sidebar> {
 
               // footer
               SidebarFooter(
-                userEmail: widget.userEmail ?? 'Guest',
+                userName: displayName,
+                userEmail: email,
                 isExpanded: _isExpanded,
                 onTap: () {
                   setState(() {
@@ -57,14 +62,14 @@ class _SidebarState extends State<Sidebar> {
               bottom: 70,
               left: 8,
               right: 8,
-              child: _buildLogoutOverlay(),
+              child: _buildLogoutOverlay(displayName, email),
             ),
         ],
       ),
     );
   }
 
-  Widget _buildLogoutOverlay() {
+  Widget _buildLogoutOverlay(String displayName, String email) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -94,7 +99,7 @@ class _SidebarState extends State<Sidebar> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Admin Jawara",
+                        displayName,
                         style: GoogleFonts.poppins(
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
@@ -102,7 +107,7 @@ class _SidebarState extends State<Sidebar> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        widget.userEmail ?? 'Guest',
+                        email,
                         style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: Colors.grey[600],

@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class SidebarFooter extends StatelessWidget {
+  final String userName;
   final String userEmail;
   final bool isExpanded;
   final VoidCallback onTap;
 
   const SidebarFooter({
     super.key,
+    required this.userName,
     required this.userEmail,
     required this.isExpanded,
     required this.onTap,
@@ -26,15 +28,10 @@ class SidebarFooter extends StatelessWidget {
               child: Icon(Icons.person, color: Colors.white),
             ),
             title: Text(
-              "Admin Jawara",
-              style: GoogleFonts.poppins(
-                fontWeight: FontWeight.bold,
-              ),
+              userName,
+              style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
             ),
-            subtitle: Text(
-              userEmail,
-              style: GoogleFonts.poppins(),
-            ),
+            subtitle: Text(userEmail, style: GoogleFonts.poppins()),
             trailing: Icon(
               isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
               color: Colors.grey,
